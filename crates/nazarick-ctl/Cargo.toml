@@ -1,0 +1,25 @@
+[package]
+name = "nazarick-ctl"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# The binary of the human: `serve` and the commands of the CLI. The other binary, `nazarick`
+# (the bridge of MCP), is for the agents: each command here runs with the admin token.
+[dependencies]
+nazarick-app = { workspace = true }
+nazarick-core = { workspace = true }
+nazarick-server = { workspace = true }
+# The `env` feature makes `NAZARICK_CONFIG` equal to `--config` in the parser.
+clap = { workspace = true, features = ["env"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+assert_cmd = { workspace = true }
+tempfile = { workspace = true }
+serde_json = { workspace = true }
+nazarick-app = { workspace = true }
+nazarick-core = { workspace = true }

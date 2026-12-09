@@ -1,0 +1,37 @@
+{
+  "name": "nazarick-web",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "type-check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "d3-force": "^3.0.1",
+    "marked": "^15.0.0",
+    "mermaid": "^12.4.1",
+    "mobx": "^6.13.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^5.0.0",
+    "@testing-library/svelte": "^5.2.0",
+    "@types/d3-dispatch": "^3.0.7",
+    "@types/d3-force": "^3.0.10",
+    "@types/d3-quadtree": "^3.0.6",
+    "@types/d3-timer": "^3.0.2",
+    "@types/node": "^26.2.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "jsdom": "^26.0.0",
+    "svelte": "^5.0.0",
+    "svelte-check": "^4.7.6",
+    "type-fest": "^4.41.0",
+    "typescript": "^6.0.3",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
+  }
+}

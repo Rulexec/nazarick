@@ -1,0 +1,177 @@
+# The example config of Nazarick.
+#
+# Nazarick reads the config from the file that `--config` names. Each key is optional. The
+# value of each key here is the default value, except `projects`, `kinds`, `relation_types`,
+# `sources` and `exports`, which are empty by default.
+#
+# `~` at the start of a path is the home directory. A relative path is relative to the
+# directory of the config file. An unknown key gives an error with the file, the key and the
+# reason.
+#
+# A change of the file takes effect with nazarick-ctl reload, except for data_dir,
+# server.port, server.web_port, server.web_dir, snapshots.* and log.file: these keys need a
+# restart of the daemon (nazarick-ctl serve).
+
+# The directory of the database and of the other files of Nazarick.
+data_dir: ~/.local/share/nazarick
+
+server:
+  # The port of the REST API and of MCP.
+  port: 7411
+  # The port of the web page. It must be different from `port`.
+  web_port: 7412
+  # The directory of the files of the frontend. The daemon serves its files on `web_port`.
+  # When the key is absent, it is `<data_dir>/web`. The build of the frontend
+  # (`pnpm --dir web build`) writes the directory `web/dist` of the repository: point the
+  # key to it to serve the result of the build.
+  web_dir: ~/.local/share/nazarick/web
+
+defaults:
+  # The trunk names for a project that is not configured (FR-9).
+  trunks: [main, master, trunk, develop]
+
+# The projects, by name (FR-9). Each project has a trunk and its workspaces: the ids of the
+# workspaces, or path patterns. When an identity omits `project`, Nazarick uses the project whose
+# `workspaces` has the workspace: an id with the same text, or a pattern that agrees with it.
+projects:
+  demo_web_app:
+    # The trunk branch of the project. It must not be empty.
+    trunk: main
+    # The workspaces of the project: the ids of the workspaces, or path patterns. A pattern has
+    # one `*` at the end and starts with `/`, for example `/Users/u/some_project/*`. It agrees
+    # with that directory and with each path below it, thus with each worktree of the repository.
+    # An id agrees before a pattern.
+    workspaces: [ws-one, ws-two]
+    # `true` (the default) when a read without an identity and a token sees the items of the
+    # project. `false` hides the items of the project from these reads. The human and an agent
+    # with a token read the items in the two cases.
+    anonymous_reads: true
+    # The roots of the tree in the sidebar of the web page: the digits of the id of an item,
+    # or its slug. The tree shows each item as a root, with the roots of the other projects.
+    # A value that names no item gives one row with an error in the tree. The default is an
+    # empty list: the tree has no root.
+    root_items: [8, memory-index]
+
+# The extras of the kinds (FR-8). A kind that is not here has the built-in fields and statuses.
+kinds:
+  task:
+    # The custom fields of the kind. `type` is `text`, `integer`, `number`, `date`, `enum`,
+    # `url` or `item_ref`. `values` is required for `enum`. `required` is `false` by default.
+    # A custom field with the name of a system field or of a built-in field is rejected.
+    fields:
+      - { name: area, type: text }
+    # The custom statuses of the kind. The name starts with an uppercase letter and has
+    # letters only. `after` names a built-in status or an earlier custom status: the new status
+    # takes its place after it. `terminal` is `false` by default. A custom status of `task`
+    # with `terminal: true` is rejected.
+    statuses:
+      - { name: Review, after: PR, terminal: false }
+
+# The custom relation types (FR-8). `from` and `to` list the kinds that the relation accepts.
+relation_types:
+  - { name: depends-on, from: [task], to: [task] }
+
+search:
+  weights:
+    # The weight of the title in the rank of a hit.
+    title: 5.0
+    # The weight of the field `when_to_read`.
+    when_to_read: 3.0
+    # The weight of the other meta fields.
+    meta: 2.0
+    # The weight of the body of the page.
+    body: 1.0
+
+# The LLM endpoint. The config has no secret: `api_key_env` is the name of the environment
+# variable that holds the API key.
+llm:
+  # The base URL of the endpoint, with the version path.
+  base_url: https://example.invalid/v1
+  # The name of the model.
+  model: small
+  # The name of the environment variable that holds the API key.
+  api_key_env: NAZARICK_LLM_KEY
+  # The timeout of a call, in seconds.
+  timeout: 20
+  # The maximum number of tokens of the answer.
+  max_tokens: 2000
+
+ask:
+  # The maximum number of lines of a page that `ask` sends whole.
+  whole_page_lines: 60
+  # The maximum number of blocks that `ask` sends.
+  max_blocks: 40
+
+snapshots:
+  # The directory of the snapshots. When the key is absent, it is `<data_dir>/snapshots`.
+  dir: ~/.local/share/nazarick/snapshots
+  # The number of snapshots to keep.
+  keep: 30
+
+log:
+  # The level: `trace`, `debug`, `info`, `warn` or `error`.
+  level: info
+  # `true` when the log goes to a file too.
+  file: true
+
+# The import sources (`nazarick import <source>`). A source of the format `markdown` makes
+# one item for each Markdown file of its directory; a second run updates the items whose
+# file changed. This is the form of the sources; remove `# ` at the start of a line to use
+# the lines. The keys from `kind` to `archive-missing` are for the format `markdown` only.
+# sources:
+#   - name: work                    # unique among the sources
+#     format: markdown              # markdown | nazarick-full
+#     path: ~/notes/work            # the directory of the files
+#     glob: "**/*.md"               # the files to read; the default is "**/*.md"
+#     exclude: ["templates/**"]     # the files to leave out
+#     kind: task                    # the kind of the items; required for markdown
+#     key: path                     # path | filename: the key of a file between two imports
+#     title: first-h1               # first-h1 | filename | {from-field: <key>}
+#     project: first-folder         # empty | first-folder | <a project name> | {from-field: <key>}
+#     status:                       # empty | a list of {glob, status} | {from-field: <key>}
+#       - { glob: "done/**", status: Completed }
+#     fields:                       # the fields of the item, by name
+#       priority: { from: priority }
+#     links: relations              # none | relations: a relative link to a file of a source
+#                                  #   becomes a relation; a link that names no file is in
+#                                  #   the report
+#     archive-missing: false        # `true`: an item of a file that is gone is archived
+#   - name: notes                   # a folder of notes: each file is one memory
+#     format: markdown
+#     path: ~/notes
+#     kind: memory
+#     title: {from-field: title}    # the frontmatter key `title`; else the file name
+#     fields:                       # a value comes from the frontmatter, or from the row of a
+#       when_to_read: { from: when_to_read }   #   two-column table of the file with the key
+#                                  #   as its label; a file without it gives a note
+#     archive-missing: true
+#   - name: plans                   # a folder of plans: the status follows the directory
+#     format: markdown
+#     path: ~/plans
+#     exclude: ["drafts/**"]
+#     kind: plan
+#     fields:
+#       phase: { from: phase }      # the built-in field `phase` of a plan
+#     status:
+#       - { glob: "archive/**", status: Archived }
+#   - name: vault
+#     format: nazarick-full         # the files that an export of Nazarick makes
+#     path: ~/.local/share/nazarick/export
+sources: []
+
+# The export profiles. This is the form of one
+# profile; remove `# ` at the start of a line to use the lines.
+# exports:
+#   - name: obsidian                # unique among the export profiles
+#     flavor: obsidian              # obsidian | plain
+#     to: ~/notes/nazarick          # the directory of the files
+#     where:                        # the items to export; an empty list accepts each value
+#       kinds: [task, plan]
+#       projects: [demo_web_app]
+#       sources: [work]
+#       statuses: [Initial, PR]
+#     layout:                       # the sub-directory of each kind, relative to `to`
+#       task: tasks                 # a relative path with no `..`
+#       plan: plans
+#     file_name: "{id}-{slug}.md"   # the placeholders are {id}, {slug} and {kind}
+exports: []

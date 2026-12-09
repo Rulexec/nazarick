@@ -1,0 +1,26 @@
+[package]
+name = "nazarick-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+nazarick-core = { workspace = true }
+nazarick-ask = { workspace = true }
+nazarick-search = { workspace = true }
+nazarick-store = { workspace = true }
+nazarick-transfer = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+jiff = { workspace = true }
+sha2 = { workspace = true }
+subtle = { workspace = true }
+base64 = { workspace = true }
+getrandom = { workspace = true }
+# For the `RemoteApi`, for the client of the daemon.
+ureq = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

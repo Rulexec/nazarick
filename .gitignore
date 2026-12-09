@@ -1,0 +1,11 @@
+# Build output of cargo.
+target/
+
+# The database file of Nazarick and the files of its WAL mode.
+*.db
+*.db-wal
+*.db-shm
+
+# The dependencies and the build output of the frontend.
+/web/node_modules/
+/web/dist/

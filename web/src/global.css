@@ -1,0 +1,2029 @@
+:root {
+  /* Colors */
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-secondary: #6b7280;
+  --color-secondary-hover: #4b5563;
+  --color-bg: #ffffff;
+  --color-bg-secondary: #f9fafb;
+  --color-bg-tertiary: #f3f4f6;
+  --color-text: #111827;
+  --color-text-secondary: #6b7280;
+  --color-text-muted: #9ca3af;
+  --color-border: #e5e7eb;
+  --color-error: #ef4444;
+  --color-error-bg: #fef2f2;
+  --color-success: #10b981;
+  --color-success-bg: #ecfdf5;
+  --color-warning: #f59e0b;
+  --color-warning-bg: #fffbeb;
+
+  /* The colours of the eight kinds of an item: the disc of a node of the page `/graph`
+     (ForceGraph.svelte) and its legend. */
+  --kind-task: #f59e0b;
+  --kind-plan: #3b82f6;
+  --kind-ticket: #8b5cf6;
+  --kind-branch: #10b981;
+  --kind-pr: #ec4899;
+  --kind-memory: #6b7280;
+  --kind-skill: #14b8a6;
+  --kind-doc: #0ea5e9;
+
+  /* The colours of the five groups of a status: the badge of a status (StatusBadge.svelte)
+     and the ring of a node of the page `/graph`. */
+  --group-todo: #57606a;
+  --group-doing: #1d4ed8;
+  --group-done: #15803d;
+  --group-stopped: #b91c1c;
+  --group-other: #6b7280;
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  /* Border Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Font Sizes */
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 24px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+input, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* ============================================================================
+ * Error States
+ * ============================================================================ */
+
+.error-banner {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-md);
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.error-banner-dismissible {
+  justify-content: space-between;
+}
+
+/* ============================================================================
+ * Loading States
+ * ============================================================================ */
+
+.loading-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+/* ============================================================================
+ * Focus States (Accessibility)
+ * ============================================================================ */
+
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+ * Hover States
+ * ============================================================================ */
+
+.clickable {
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.clickable:hover {
+  opacity: 0.8;
+}
+
+/* ============================================================================
+ * Scrollbar Styling
+ * ============================================================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* ============================================================================
+ * Selection Styling
+ * ============================================================================ */
+
+::selection {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* ============================================================================
+ * The page of Nazarick
+ *
+ * The rules of the old page of maud (`style.css` of `crates/nazarick-server/src/web/`):
+ * the layout, the tables, the definition lists, the blocks and the phantom blocks.
+ * ============================================================================ */
+
+body {
+  margin: 2rem auto;
+  max-width: 60rem;
+  padding: 0 1rem;
+  color: #1f2328;
+}
+
+a {
+  color: #0b5fff;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin-top: 2rem;
+  font-size: 1.2rem;
+}
+
+h3 {
+  margin-bottom: 0.25rem;
+  font-size: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid #d0d7de;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #f6f8fa;
+}
+
+/* The date and the hour of a cell of a table: one line. */
+time {
+  white-space: nowrap;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 1rem;
+  margin: 0;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
+
+/* A block: a box with a border. */
+.block {
+  margin: 1rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-sm);
+}
+
+/* A phantom block: a red border on the left and a light red background. */
+.block.phantom {
+  margin-left: 2rem;
+  border-left: 4px solid #cf222e;
+  background: #fff5f5;
+}
+
+.block header {
+  margin-bottom: 0.25rem;
+  font-size: var(--font-size-sm);
+  color: #57606a;
+}
+
+.block .id {
+  font-family: ui-monospace, monospace;
+}
+
+.block .gate {
+  margin-left: 0.75rem;
+  font-weight: 600;
+  color: #cf222e;
+}
+
+.block .origin {
+  margin-left: 0.75rem;
+}
+
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+}
+
+.deleted,
+.dangling {
+  margin-left: 0.5rem;
+  padding: 0 0.3rem;
+  border-radius: 3px;
+  font-size: 0.8rem;
+  color: #57606a;
+  background: #eff2f5;
+}
+
+.count,
+.filters {
+  color: #57606a;
+}
+
+/* ============================================================================
+ * The page of the SPA
+ *
+ * The rules of the components of `src/lib/components/`. The classes are global: the
+ * components have no `<style>`.
+ * ============================================================================ */
+
+/* The shell: the header and the navigation. */
+
+body {
+  min-height: 100vh;
+}
+
+header h1 {
+  margin: 0 0 0.5rem;
+}
+
+/* The navigation: three links with a separator. The link of the open page has the primary colour. */
+nav {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: 1rem;
+}
+
+nav a {
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+nav a:hover {
+  background: var(--color-bg-secondary);
+  color: var(--color-primary);
+}
+
+nav a[aria-current='page'] {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+nav .sep {
+  color: var(--color-border);
+  user-select: none;
+}
+
+/* The button that shows or hides the sidebar. It is on the right of the navigation. */
+nav .sidebar-toggle {
+  margin-left: auto;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+}
+
+nav .sidebar-toggle[aria-pressed='true'] {
+  background: var(--color-bg-secondary);
+  color: var(--color-primary);
+}
+
+main {
+  min-height: 10rem;
+}
+
+/* The layout with the sidebar: two columns when the sidebar is there, one column when the
+   human hides it. The page is wider when the sidebar is there. On a narrow window, the
+   sidebar is above the page, with a maximum height. */
+
+.layout {
+  display: grid;
+  grid-template-columns: 18rem minmax(0, 1fr);
+  gap: var(--spacing-lg);
+  align-items: start;
+}
+
+.layout[data-sidebar='hidden'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body:has(.layout[data-sidebar='shown']) {
+  max-width: 82rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+}
+
+.tree-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin: 0 0 var(--spacing-sm);
+}
+
+.tree-actions button {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.tree-actions button:hover:enabled {
+  background: var(--color-bg-secondary);
+  color: var(--color-primary);
+}
+
+.tree-actions button:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+/* The tree: a flat list. Each row is indented by its depth and is on one line. The control
+   of the expansion and the spacer have the same width, thus the titles are aligned. A title
+   that does not fit is cut with an ellipsis, and the tooltip has the full title. */
+
+.tree {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  list-style: none;
+}
+
+.tree-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  padding: 1px 0;
+  padding-left: calc(var(--depth) * 1rem);
+}
+
+.tree-toggle,
+.tree-spacer {
+  display: inline-block;
+  flex: 0 0 1.25rem;
+  width: 1.25rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.tree-row a {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tree-row a[aria-current='page'] {
+  font-weight: 600;
+}
+
+/* The title of a row that is not a link: a value of the config that names no item. */
+.tree-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tree-state {
+  flex: 0 0 auto;
+  color: var(--color-text-secondary);
+}
+
+.tree-error {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  color: var(--color-text-secondary);
+}
+
+.tree-error-message {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tree-error button {
+  flex: 0 0 auto;
+  padding: 0 var(--spacing-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+}
+
+@media (max-width: 60rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: static;
+    max-height: 40vh;
+  }
+}
+
+/* A link in the text: the title of a row, the other item of a relation. */
+a.link {
+  color: #0b5fff;
+  text-decoration: underline;
+}
+
+a.link:hover {
+  color: #0a4fd6;
+}
+
+/* The id of an item that copies its reference `#<id>` to the clipboard (CopyId.svelte): a
+   dotted underline and the pointer of the hand. The color is the color of the text around
+   the id: the id is not a link to an address. The icon has a margin, thus the markup has no
+   space between the digits or the link and the button. */
+button.copy-id {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+
+button.copy-id:hover:not(:disabled) {
+  text-decoration-style: solid;
+}
+
+button.copy-id .icon {
+  margin-left: 0.3em;
+  vertical-align: -0.15em;
+}
+
+/* The toggles: two buttons in a group. The pressed button is visible. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm) var(--spacing-md);
+  margin: var(--spacing-md) 0;
+}
+
+.toggle {
+  display: inline-flex;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.toggle button {
+  padding: 0.3rem 0.8rem;
+  border: none;
+  border-right: 1px solid #d0d7de;
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+}
+
+.toggle button:last-child {
+  border-right: none;
+}
+
+.toggle button:hover:not(:disabled) {
+  background: var(--color-bg-tertiary);
+}
+
+.toggle button[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+/* The hover of the pressed button keeps the colors of the pressed state: this rule has a
+   higher specificity than the hover rule above. */
+.toggle button[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  color: #ffffff;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* The states `loading`, `error` and the empty texts. */
+.loading {
+  color: #57606a;
+  font-style: italic;
+}
+
+.empty {
+  color: #57606a;
+  font-style: italic;
+}
+
+.error-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-md) 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-md);
+  color: var(--color-error);
+}
+
+.error-box .code {
+  font-weight: 600;
+}
+
+.error-box .details {
+  flex-basis: 100%;
+  font-size: var(--font-size-sm);
+  white-space: pre-wrap;
+}
+
+code.url,
+code.details {
+  font-family: ui-monospace, monospace;
+}
+
+/* The blocks: the header of a box, the target of an anchor. */
+.block header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+
+.block.target {
+  box-shadow: 0 0 0 3px var(--color-warning);
+}
+
+/* The whole page as text. The view has one `pre` per segment of text, and the box of a
+   diagram between two segments. The `pre` has no margin: the style of the box makes the
+   space. */
+pre.page-text {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-secondary);
+}
+
+div.page.text {
+  margin: 1rem 0;
+}
+
+div.page.text pre.page-text {
+  margin: 0;
+}
+
+/* The box of a Mermaid block: the Mermaid text, or the diagram. A phantom box has the mark
+   of the phantom blocks. The bar has the name and the toggle of the diagram. */
+.mermaid {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-secondary);
+  overflow-x: auto;
+}
+
+.block .mermaid {
+  margin: 0;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.mermaid.phantom {
+  margin-left: 2rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid #cf222e;
+  background: #fff5f5;
+}
+
+.mermaid-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.mermaid-bar .label {
+  font-size: var(--font-size-sm);
+  color: #57606a;
+}
+
+.mermaid .gate {
+  display: inline-block;
+  margin-bottom: 0.25rem;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: #cf222e;
+}
+
+.mermaid svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.5rem 0;
+}
+
+.mermaid-loading {
+  margin: 0.5rem 0;
+  color: #57606a;
+}
+
+.mermaid-error {
+  margin: 0.5rem 0;
+  color: #cf222e;
+}
+
+details.mermaid-source {
+  margin-top: 0.5rem;
+  font-size: var(--font-size-sm);
+  color: #57606a;
+}
+
+details.mermaid-source summary {
+  cursor: pointer;
+}
+
+details.mermaid-source pre {
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-sm);
+}
+
+.mermaid-actions {
+  margin-top: 0.25rem;
+  text-align: right;
+}
+
+/* The popup of a diagram: the full viewport, over the page. The bar has the name, the
+   scale and the two buttons. The viewport is the area of the zoom and the move: the stage
+   has the diagram at the width of the viewport, and the transform of the view. */
+/* The popup is white: the default theme of Mermaid draws dark arrows and lines, which a
+   dark background hides. */
+.mermaid-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  color: #1f2328;
+}
+
+.mermaid-popup-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: #f6f8fa;
+  border-bottom: 1px solid #d0d7de;
+  color: #1f2328;
+  font-size: var(--font-size-sm);
+}
+
+.mermaid-popup-bar .title {
+  font-weight: 600;
+}
+
+.mermaid-popup-bar .zoom {
+  color: #57606a;
+  font-variant-numeric: tabular-nums;
+}
+
+.mermaid-popup-bar .close {
+  margin-left: auto;
+}
+
+/* The empty area of the viewport is white, like the diagram. */
+.mermaid-popup-viewport {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #ffffff;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.mermaid-popup-viewport:active {
+  cursor: grabbing;
+}
+
+.mermaid-popup-stage {
+  width: 100%;
+  flex: none;
+  transform-origin: center;
+  cursor: auto;
+  /* A drag on the diagram selects its text: it does not move the stage. */
+  user-select: text;
+}
+
+/* The diagram takes the width of the viewport: the limit of width that Mermaid writes in
+   the SVG does not apply here. */
+.mermaid-popup-stage svg {
+  display: block;
+  width: 100%;
+  max-width: none !important;
+  height: auto;
+}
+
+.mermaid-popup .mermaid-error {
+  color: #cf222e;
+}
+
+.mermaid-popup .mermaid-loading {
+  color: #57606a;
+}
+
+/* The rendered Markdown: the whole page as one continuous document. The groups have no
+   border, no padding and no margin of their own. A phantom group has the mark of its
+   phantom blocks: a red border on the left, a light red background, a small padding and
+   a margin on the left. */
+div.markdown {
+  margin: 0;
+}
+
+div.markdown.phantom {
+  margin-left: 2rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid #cf222e;
+  background: #fff5f5;
+}
+
+div.markdown > .gate {
+  display: inline-block;
+  margin-bottom: 0.25rem;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: #cf222e;
+}
+
+div.markdown > :first-child {
+  margin-top: 0;
+}
+
+div.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+div.markdown h1,
+div.markdown h2,
+div.markdown h3,
+div.markdown h4,
+div.markdown h5,
+div.markdown h6 {
+  margin: 1rem 0 0.5rem;
+}
+
+div.markdown h1 {
+  font-size: 1.4rem;
+}
+
+div.markdown h2 {
+  font-size: 1.2rem;
+}
+
+div.markdown h3 {
+  font-size: 1.05rem;
+}
+
+div.markdown p,
+div.markdown ul,
+div.markdown ol,
+div.markdown blockquote,
+div.markdown table,
+div.markdown pre {
+  margin: 0 0 0.75rem;
+}
+
+div.markdown ul,
+div.markdown ol {
+  padding-left: 1.5rem;
+}
+
+div.markdown li + li {
+  margin-top: 0.15rem;
+}
+
+div.markdown blockquote {
+  padding: 0 0.75rem;
+  border-left: 4px solid #d0d7de;
+  color: #57606a;
+}
+
+div.markdown table {
+  width: auto;
+}
+
+div.markdown th,
+div.markdown td {
+  padding: 0.25rem 0.5rem;
+}
+
+div.markdown pre {
+  padding: 0.5rem 0.75rem;
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-sm);
+}
+
+div.markdown code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.9em;
+}
+
+div.markdown :not(pre) > code {
+  padding: 0.1rem 0.3rem;
+  background: var(--color-bg-tertiary);
+  border-radius: 3px;
+}
+
+div.markdown img {
+  max-width: 100%;
+}
+
+div.markdown input[type='checkbox'] {
+  margin-right: 0.4rem;
+}
+
+div.markdown hr {
+  border: none;
+  border-top: 1px solid #d0d7de;
+}
+
+/* The system fields, the fields and the relations. */
+dl.fields dd code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+/* The relations of an item (RelationTable.svelte): the filter, the popup of the statuses,
+   and the table with the button of the sort in each head. */
+div.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-sm) var(--spacing-lg);
+  margin: 0 0 var(--spacing-md);
+  color: #57606a;
+}
+
+div.filters label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+/* The popup of the statuses: the list is open under its summary, until a second click. */
+details.relation-statuses summary {
+  padding: 0.3rem 0;
+  cursor: pointer;
+}
+
+ul.relation-status-list {
+  margin: 0.25rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  list-style: none;
+}
+
+ul.relation-status-list li + li {
+  margin-top: var(--spacing-xs);
+}
+
+label.check .status-badge {
+  font-size: var(--font-size-sm);
+}
+
+/* The head of a column is a button. The mark of the order is on the column of the sort. */
+table.relations-table th button.sort {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline dotted;
+}
+
+table.relations-table th button.sort .order {
+  margin-left: 0.25rem;
+  color: #57606a;
+}
+
+table.relations-table td.title {
+  min-width: 12rem;
+  overflow-wrap: anywhere;
+}
+
+table.relations-table td.direction,
+table.relations-table td.type,
+table.relations-table td.kind {
+  color: #57606a;
+}
+
+/* The banner of an old version. */
+.version-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm) var(--spacing-md);
+  margin: var(--spacing-md) 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-md);
+}
+
+.version-banner .version {
+  font-weight: 600;
+}
+
+.version-banner .note {
+  flex-basis: 100%;
+  font-size: var(--font-size-sm);
+  color: #57606a;
+}
+
+.version-banner .actions {
+  display: inline-flex;
+  gap: var(--spacing-sm);
+}
+
+/* The list of the items: the filters and the count. */
+p.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm) var(--spacing-lg);
+  margin: 0 0 var(--spacing-md);
+}
+
+p.filters label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+p.count,
+p.footer {
+  margin-top: var(--spacing-md);
+  color: #57606a;
+}
+
+/* The title of a row of the list of the items: a long title wraps, it does not widen the page. */
+table.items td:nth-child(3) {
+  overflow-wrap: anywhere;
+}
+
+/* The cell of the id: the digits and the icon of the copy stay on one line. Without this
+   rule, a long title in another column gives the column `id` its smallest width, and the
+   icon goes under the digits. */
+table.items td.id {
+  white-space: nowrap;
+}
+
+/* The forms. */
+form {
+  margin: var(--spacing-md) 0;
+}
+
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: 0 0 var(--spacing-sm);
+  padding: 0;
+  border: none;
+}
+
+.field > label {
+  min-width: 10rem;
+  font-weight: 600;
+}
+
+fieldset.field {
+  padding: var(--spacing-sm) 0;
+}
+
+fieldset.field legend {
+  font-weight: 600;
+}
+
+fieldset.field > label.check {
+  min-width: 0;
+  margin-right: var(--spacing-md);
+  font-weight: 400;
+}
+
+label.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+form .actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+form .actions button,
+.version-banner button,
+.version-banner .actions a,
+.toolbar > button,
+.toolbar > a {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+}
+
+form .actions button[type='submit'],
+.version-banner button:not(:disabled),
+.version-banner .actions a {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+/* A control of a version that is not available: the text without the colour of a link. */
+.version-banner .actions .disabled {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.field.invalid input,
+.field.invalid select {
+  border-color: var(--color-error);
+}
+
+.field-error {
+  flex-basis: 100%;
+  margin: 0;
+  padding-left: calc(10rem + var(--spacing-sm));
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+}
+
+fieldset.field .field-error {
+  padding-left: 0;
+}
+
+input[type='text'],
+input[type='date'],
+select {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* The results of the search. */
+.result {
+  margin: var(--spacing-md) 0;
+  padding-top: var(--spacing-sm);
+  border-top: 1px solid #d0d7de;
+}
+
+.result h3 {
+  margin: 0 0 var(--spacing-sm);
+}
+
+ul.hits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li.hit {
+  margin: 0 0 var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid #d0d7de;
+  border-left: 4px solid #d0d7de;
+  border-radius: var(--radius-sm);
+}
+
+li.hit.phantom {
+  border-left-color: #cf222e;
+  background: #fff5f5;
+}
+
+.hit-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm) var(--spacing-md);
+  margin-bottom: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+}
+
+.hit-header .score {
+  padding: 0 0.4rem;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-tertiary);
+  font-weight: 600;
+}
+
+.hit-header .block-id {
+  font-family: ui-monospace, monospace;
+  font-size: inherit;
+}
+
+.hit-header .path {
+  color: var(--color-text-secondary);
+}
+
+.hit-header .gate {
+  font-weight: 600;
+  color: #cf222e;
+}
+
+ul.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin: 0 0 var(--spacing-sm);
+  padding: 0;
+  list-style: none;
+}
+
+.badge {
+  padding: 0.05rem 0.5rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-tertiary);
+  font-size: var(--font-size-xs);
+}
+
+/* The badge of a status (StatusBadge.svelte): an icon and the name of the status. The colour
+   and the icon are by group of the status: `todo` (grey), `doing` (blue), `done` (green),
+   `stopped` (red) and `other` (a dotted border). The icon takes the colour of the text. */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--group-todo);
+  background: #eff2f5;
+  white-space: nowrap;
+}
+
+.status-badge[data-group='doing'] {
+  color: var(--group-doing);
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.status-badge[data-group='done'] {
+  color: var(--group-done);
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.status-badge[data-group='stopped'] {
+  color: var(--group-stopped);
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.status-badge[data-group='other'] {
+  color: var(--group-other);
+  background: #f3f4f6;
+  border-style: dotted;
+}
+
+.status-badge .icon {
+  flex: none;
+}
+
+pre.snippet {
+  padding: var(--spacing-sm);
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-sm);
+}
+
+p.truncated {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+/* The history: the table of the entries and the list of the versions.
+ *
+ * The narrow columns (time, identity, operation, entity, item, block) do not wrap: the
+ * trick `width: 1%` with `white-space: nowrap` gives them the smallest width that fits
+ * their content, and the two columns before and after share the rest. The texts before
+ * and after wrap inside their column: a long word (an id, a URL) does not widen the
+ * table. The box around the table scrolls when the window is narrow, so the table never
+ * widens the page.
+ */
+div.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+table.history th.narrow,
+table.history td.narrow {
+  width: 1%;
+  white-space: nowrap;
+}
+
+table.history td {
+  max-width: 22rem;
+}
+
+tr.entry {
+  cursor: pointer;
+}
+
+pre.state {
+  padding: 0.25rem 0.5rem;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  max-width: 22rem;
+  overflow-wrap: anywhere;
+}
+
+/* The texts before and after are collapsed to three lines until the click on the row. */
+pre.state.collapsed {
+  max-height: 4.2em;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+
+code.operation {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+
+ul.versions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li.version-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm) var(--spacing-md);
+  padding: var(--spacing-xs) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+li.version-row .version {
+  min-width: 7rem;
+  font-weight: 600;
+}
+
+li.version-row .operations {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+li.version-row .open button,
+li.version-row .open a {
+  padding: 0.15rem 0.7rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+li.version-row .open a:hover {
+  color: var(--color-primary);
+}
+
+li.version-row .open .disabled {
+  padding: 0.15rem 0.7rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+/* The comments on a selection of the page (CommentsBar.svelte, CommentLayer.svelte,
+ * CommentPopup.svelte). The two views of the page are in one element `page-content`: it
+ * has the roots of the comments, and its handlers see the end of a selection. A highlight
+ * is a `mark.comment` with the id of its comment. The provisional highlight of a new
+ * comment has a border of points, and the highlights of the popup a border of the primary
+ * colour. */
+div.page-content {
+  margin: 0;
+}
+
+/* One block in the whole page as text. The `span` is in the flow of the `pre`: its text is
+   the text of the page, with the separator of the block at its start. */
+span.page-block {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+mark.comment {
+  padding: 0;
+  border: 1px solid transparent;
+  background: #fde68a;
+  color: inherit;
+  cursor: pointer;
+}
+
+mark.comment.pending {
+  border: 1px dotted #b45309;
+}
+
+mark.comment.active {
+  border: 1px solid var(--color-primary);
+}
+
+.comments-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm) var(--spacing-md);
+  margin: 0 0 var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  color: #57606a;
+}
+
+.comments-bar .question {
+  color: var(--color-text);
+}
+
+.comments-bar button {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.comments-bar button.confirm:not(:disabled) {
+  border-color: var(--color-error);
+  background: var(--color-error);
+  color: #ffffff;
+}
+
+/* The orphans: the comments whose text is not in the page. Each one has its first line in
+   the copy, its quote, and its button `Remove`. */
+.orphan-list {
+  flex-basis: 100%;
+  margin: 0;
+  padding-top: var(--spacing-sm);
+  border-top: 1px solid var(--color-border);
+}
+
+.orphan-list h3 {
+  margin: 0 0 var(--spacing-sm);
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+}
+
+.orphan-list ul {
+  margin: 0 0 var(--spacing-sm);
+  padding: 0;
+  list-style: none;
+}
+
+.orphan-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs) var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px dashed #d0d7de;
+  border-radius: var(--radius-sm);
+}
+
+.orphan-list li + li {
+  margin-top: var(--spacing-sm);
+}
+
+.orphan-list .first-line {
+  font-family: ui-monospace, monospace;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.orphan-list blockquote {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0 0.75rem;
+  border-left: 4px solid #d0d7de;
+  color: #57606a;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The page of the comments of all the pages: the count and the buttons for all the comments,
+   then one group for each page that has comments. The group with the newest comment is last. */
+.comments-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm) var(--spacing-md);
+  margin: 0 0 var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+}
+
+.comments-summary .question,
+.comment-group .question {
+  color: var(--color-text);
+}
+
+.comment-group {
+  margin: 0 0 var(--spacing-lg);
+  padding: 0 var(--spacing-md) var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.comment-group-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-xs) var(--spacing-md);
+  margin: 0 calc(-1 * var(--spacing-md)) var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-bg-secondary);
+}
+
+.comment-group-header h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.comment-group-header h2 a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.comment-group-header h2 a:hover {
+  text-decoration: underline;
+}
+
+.comment-group .mark {
+  margin-left: var(--spacing-sm);
+  padding: 0 0.4rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  color: #57606a;
+}
+
+.comment-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment-entry {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--spacing-xs) var(--spacing-md);
+  align-items: center;
+  padding: var(--spacing-sm) 0;
+}
+
+.comment-entry + .comment-entry {
+  border-top: 1px dashed #d0d7de;
+}
+
+.comment-entry .first-line {
+  grid-column: 1 / -1;
+  font-family: ui-monospace, monospace;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.comment-entry blockquote {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0 0.75rem;
+  border-left: 4px solid #d0d7de;
+  color: #57606a;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-entry .text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-entry time {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-sm);
+  color: #57606a;
+}
+
+.comment-group button,
+.comments-summary button {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.comment-group button.confirm:not(:disabled),
+.comments-summary button.confirm:not(:disabled) {
+  border-color: var(--color-error);
+  background: var(--color-error);
+  color: #ffffff;
+}
+
+/* The popup of a comment: over the page, at the end of the selection or under the highlight.
+   It has the quote, then the field of the comment, then the buttons. */
+.comment-popup {
+  position: fixed;
+  z-index: 50;
+  width: 22rem;
+  max-width: calc(100vw - 16px);
+  /* A popup taller than the window scrolls: its buttons stay reachable. */
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 0.75rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+}
+
+.comment-popup blockquote {
+  margin: 0 0 0.5rem;
+  padding: 0 0.5rem;
+  border-left: 4px solid #d0d7de;
+  color: #57606a;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-popup textarea {
+  display: block;
+  width: 100%;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  resize: vertical;
+}
+
+.comment-popup .comment-part + .comment-part {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.comment-popup .actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-top: 0.5rem;
+}
+
+.comment-popup .actions button {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #d0d7de;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+}
+
+.comment-popup .actions button.save:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.comment-error {
+  margin: 0.25rem 0 0;
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+}
+
+/* The page of the graph (GraphPage.svelte and ForceGraph.svelte): the form of the filters,
+   the legend, and the drawing. The viewport shows the stage. The CSS transform of the stage
+   is the zoom and the move. The colour of a node is the colour of its kind, and its ring is
+   the colour of the group of its status. */
+.graph-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-md);
+}
+
+.graph-form .check {
+  margin-right: var(--spacing-sm);
+  white-space: nowrap;
+}
+
+.graph-legend {
+  margin: var(--spacing-md) 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.graph-legend h2 {
+  margin: 0 0 var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.graph-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs) var(--spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.graph-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.graph-swatch,
+.graph-swatch-ring {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+}
+
+.graph-swatch[data-kind='task'] {
+  background: var(--kind-task);
+}
+
+.graph-swatch[data-kind='plan'] {
+  background: var(--kind-plan);
+}
+
+.graph-swatch[data-kind='ticket'] {
+  background: var(--kind-ticket);
+}
+
+.graph-swatch[data-kind='branch'] {
+  background: var(--kind-branch);
+}
+
+.graph-swatch[data-kind='pr'] {
+  background: var(--kind-pr);
+}
+
+.graph-swatch[data-kind='memory'] {
+  background: var(--kind-memory);
+}
+
+.graph-swatch[data-kind='skill'] {
+  background: var(--kind-skill);
+}
+
+.graph-swatch[data-kind='doc'] {
+  background: var(--kind-doc);
+}
+
+.graph-swatch-ring[data-group='todo'] {
+  background: var(--group-todo);
+}
+
+.graph-swatch-ring[data-group='doing'] {
+  background: var(--group-doing);
+}
+
+.graph-swatch-ring[data-group='done'] {
+  background: var(--group-done);
+}
+
+.graph-swatch-ring[data-group='stopped'] {
+  background: var(--group-stopped);
+}
+
+.graph-swatch-ring[data-group='other'] {
+  background: var(--group-other);
+}
+
+.graph-count {
+  margin: var(--spacing-sm) 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.graph-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+}
+
+.graph-bar .zoom {
+  min-width: 3rem;
+  color: var(--color-text-secondary);
+}
+
+.graph-viewport {
+  position: relative;
+  height: 70vh;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  /* A drag must not select the text of the labels, and a touch must not scroll the page. */
+  user-select: none;
+  touch-action: none;
+}
+
+/* The stage is at the center of the viewport, and its content is visible outside its size:
+   the origin of the positions of the nodes is the top left corner of the stage, and the CSS
+   transform of the stage (the same as `transformOf`) is the zoom and the move around that
+   origin. The size is 2 x 2 pixels, and not 0: Chromium paints no child of an SVG whose size
+   is zero (the page stays blank), while the hit test finds the nodes all the same. */
+.graph-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+  overflow: visible;
+  transform-origin: 0 0;
+}
+
+.graph-edge {
+  fill: none;
+  stroke: #9ca3af;
+  stroke-width: 1.5;
+}
+
+.graph-arrow {
+  fill: #9ca3af;
+}
+
+.graph-edge-label {
+  font-size: 10px;
+  fill: var(--color-text-secondary);
+  text-anchor: middle;
+  /* The text stays readable on an arrow: a stroke of the colour of the background is behind it. */
+  paint-order: stroke;
+  stroke: var(--color-bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.graph-node {
+  cursor: pointer;
+}
+
+.graph-node[data-kind='task'] .disc {
+  fill: var(--kind-task);
+}
+
+.graph-node[data-kind='plan'] .disc {
+  fill: var(--kind-plan);
+}
+
+.graph-node[data-kind='ticket'] .disc {
+  fill: var(--kind-ticket);
+}
+
+.graph-node[data-kind='branch'] .disc {
+  fill: var(--kind-branch);
+}
+
+.graph-node[data-kind='pr'] .disc {
+  fill: var(--kind-pr);
+}
+
+.graph-node[data-kind='memory'] .disc {
+  fill: var(--kind-memory);
+}
+
+.graph-node[data-kind='skill'] .disc {
+  fill: var(--kind-skill);
+}
+
+.graph-node[data-kind='doc'] .disc {
+  fill: var(--kind-doc);
+}
+
+.graph-node .ring {
+  fill: var(--group-todo);
+  stroke: var(--color-bg);
+  stroke-width: 1;
+}
+
+.graph-node .ring[data-group='doing'] {
+  fill: var(--group-doing);
+}
+
+.graph-node .ring[data-group='done'] {
+  fill: var(--group-done);
+}
+
+.graph-node .ring[data-group='stopped'] {
+  fill: var(--group-stopped);
+}
+
+.graph-node .ring[data-group='other'] {
+  fill: var(--group-other);
+}
+
+.graph-node-label {
+  font-size: 12px;
+  fill: var(--color-text);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--color-bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.graph-info {
+  position: absolute;
+  top: var(--spacing-xs);
+  left: var(--spacing-xs);
+  max-width: 60%;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--font-size-sm);
+  user-select: text;
+}
+
+.graph-info p {
+  margin: 0;
+}
+
+.graph-info-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-weight: 600;
+}
+
+.graph-info p.graph-info-meta {
+  margin-top: var(--spacing-xs);
+  color: var(--color-text-secondary);
+}
+
+.graph-info .dot {
+  margin: 0 0.25em;
+}
+
+.graph-error {
+  margin: var(--spacing-md);
+  color: var(--color-error);
+}

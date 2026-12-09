@@ -1,0 +1,16 @@
+[package]
+name = "nazarick-ask"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+nazarick-core = { workspace = true }
+nazarick-search = { workspace = true }
+# For the reader of the relations (`relations::both`, `items::get`).
+nazarick-store = { workspace = true }
+# For the type `Connection` of the signature of `ask`.
+rusqlite = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

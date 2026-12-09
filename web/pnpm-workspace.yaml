@@ -1,0 +1,5 @@
+# The settings of pnpm for the frontend. pnpm 12 refuses the scripts of a dependency
+# until the project allows them. esbuild needs its postinstall script to put its binary
+# in place.
+allowBuilds:
+  esbuild: true

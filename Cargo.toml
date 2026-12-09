@@ -1,0 +1,79 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.0"
+publish = false
+
+[workspace.dependencies]
+# Internal crates.
+nazarick-core = { path = "crates/nazarick-core" }
+nazarick-text = { path = "crates/nazarick-text" }
+nazarick-store = { path = "crates/nazarick-store" }
+nazarick-search = { path = "crates/nazarick-search" }
+nazarick-ask = { path = "crates/nazarick-ask" }
+nazarick-transfer = { path = "crates/nazarick-transfer" }
+nazarick-app = { path = "crates/nazarick-app" }
+nazarick-server = { path = "crates/nazarick-server" }
+
+# External crates, in the order of the table "Dependencies" of the grand plan.
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+serde_yaml_ng = "0.10.0"
+thiserror = "2.0.21"
+rusqlite = { version = "0.43.0", features = ["bundled", "backup"] }
+pulldown-cmark = "0.13.6"
+rust-stemmers = "1.2.0"
+axum = "0.8.9"
+tokio = { version = "1.54.1", features = [
+    "rt-multi-thread",
+    "macros",
+    "io-std",
+    "io-util",
+    "net",
+    "process",
+    "signal",
+    "sync",
+    "time",
+    "fs",
+] }
+# The in-process client test adds the features `client` and
+# `transport-streamable-http-client-reqwest` in the dev-dependencies of
+# `nazarick-server`: the feature `transport-streamable-http-client` alone has no HTTP client.
+rmcp = { version = "=3.11.0", features = [
+    "server",
+    "transport-streamable-http-server",
+] }
+maud = { version = "0.27.0", features = ["axum"] }
+ureq = { version = "3.5.2", features = ["json", "rustls"] }
+jiff = "1.0.3"
+clap = { version = "4.6.10", features = ["derive", "string", "wrap_help"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+tracing-appender = "0.2.5"
+getrandom = "0.4.3"
+sha2 = "0.11.2"
+subtle = "2.6.1"
+base64 = "0.23.1"
+globset = "0.4.22"
+walkdir = "2.5.1"
+# rmcp 3.11.0 uses schemars 1.0 with the default features.
+schemars = "1.0"
+# The handover of the listeners at a restart makes copies of descriptors without the flag
+# `FD_CLOEXEC`. The descriptors are a matter of Unix.
+rustix = { version = "1.1.6", features = ["net"] }
+# The count of the tokens of a page: the tokenizer `o200k_base` of GPT, with its data in
+# the crate.
+tiktoken-rs = "0.12.1"
+# The web port serves the files of the frontend from the disk.
+tower-http = { version = "0.6.11", features = ["fs"] }
+
+# Development dependencies.
+proptest = "1.12.0"
+assert_cmd = "2.2.2"
+tempfile = "3.27.0"
+tower = { version = "0.5.3", features = ["util"] }
+http-body-util = "0.1.5"
